@@ -1,0 +1,67 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+coverage.txt
+coverage.html
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Dependency directories
+vendor/
+
+# Compiled Object files, Static and Dynamic libs
+*.o
+*.a
+
+# Build artifacts
+/bin/
+/dist/
+/build/
+tmp/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Air - Live reload for Go apps
+tmp/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# OS specific
+Thumbs.db
+
+# Generated files
+/api/openapi/docs/
+/api/proto/*.pb.go
+/api/graphql/generated/
+
+# Migration local state
+*.dirty
