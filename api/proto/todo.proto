@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package todo;
+
+option go_package = "github.com/isurugikeito/todo-app-backend/api/proto";
+
+import "google/protobuf/timestamp.proto";
+
+// TodoService はTODO管理のgRPCサービス
+service TodoService {
+  // CreateTodo は新しいTODOを作成
+  rpc CreateTodo(CreateTodoRequest) returns (TodoResponse);
+  
+  // GetTodo はIDでTODOを取得
+  rpc GetTodo(GetTodoRequest) returns (TodoResponse);
+  
+  // ListTodos はTODO一覧を取得（フィルタリング・ソート・ページネーション対応）
+  rpc ListTodos(ListTodosRequest) returns (ListTodosResponse);
+  
+  // UpdateTodo はTODOを更新
+  rpc UpdateTodo(UpdateTodoRequest) returns (TodoResponse);
+  
+  // DeleteTodo はTODOを削除
+  rpc DeleteTodo(DeleteTodoRequest) returns (DeleteResponse);
+  
+  // GetStats はTODO統計情報を取得
+  rpc GetStats(GetStatsRequest) returns (StatsResponse);
+  
+  // GetOverdueTodos は期限切れのTODOを取得
+  rpc GetOverdueTodos(GetOverdueTodosRequest) returns (ListTodosResponse);
+}
+
+// CreateTodoRequest はTODO作成リクエスト
+message CreateTodoRequest {
+  string title = 1;                              // 必須、1-100文字
+  string description = 2;                        // オプション、最大1000文字
+  TodoStatus status = 3;                         // オプション、デフォルト: TODO
+  TodoPriority priority = 4;                     // オプション、デフォルト: MEDIUM
+  google.protobuf.Timestamp due_date = 5;        // オプション
+}
+
+// GetTodoRequest はTODO取得リクエスト
+message GetTodoRequest {
+  string id = 1;                                 // UUID形式
+}
+
+// ListTodosRequest はTODO一覧取得リクエスト
+message ListTodosRequest {
+  TodoStatus status = 1;                         // オプション
+  TodoPriority priority = 2;                     // オプション
+  string sort_by = 3;                            // オプション: "createdAt", "updatedAt", "dueDate", "priority"
+  string sort_order = 4;                         // オプション: "asc", "desc"
+  int32 limit = 5;                               // オプション、デフォルト: 20、最大: 100
+  int32 offset = 6;                              // オプション、デフォルト: 0
+}
+
+// UpdateTodoRequest はTODO更新リクエスト
+message UpdateTodoRequest {
+  string id = 1;                                 // UUID形式
+  string title = 2;                              // オプション、1-100文字
+  string description = 3;                       // オプション、最大1000文字
+  TodoStatus status = 4;                        // オプション
+  TodoPriority priority = 5;                    // オプション
+  google.protobuf.Timestamp due_date = 6;        // オプション
+}
+
+// DeleteTodoRequest はTODO削除リクエスト
+message DeleteTodoRequest {
+  string id = 1;                                 // UUID形式
+}
+
+// GetStatsRequest は統計情報取得リクエスト（空メッセージ）
+message GetStatsRequest {
+}
+
+// GetOverdueTodosRequest は期限切れTODO取得リクエスト
+message GetOverdueTodosRequest {
+  int32 limit = 1;                               // オプション、デフォルト: 20、最大: 100
+}
+
+// TodoResponse はTODOレスポンス
+message TodoResponse {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  TodoStatus status = 4;
+  TodoPriority priority = 5;
+  google.protobuf.Timestamp due_date = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// ListTodosResponse はTODO一覧レスポンス
+message ListTodosResponse {
+  repeated TodoResponse items = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+// DeleteResponse は削除レスポンス
+message DeleteResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// StatsResponse は統計情報レスポンス
+message StatsResponse {
+  int64 total_count = 1;
+  StatusCount count_by_status = 2;
+  PriorityCount count_by_priority = 3;
+  int64 overdue_count = 4;
+}
+
+// StatusCount はステータス別集計
+message StatusCount {
+  int64 todo = 1;
+  int64 in_progress = 2;
+  int64 done = 3;
+}
+
+// PriorityCount は優先度別集計
+message PriorityCount {
+  int64 low = 1;
+  int64 medium = 2;
+  int64 high = 3;
+}
+
+// TodoStatus はTODOのステータス
+enum TodoStatus {
+  TODO = 0;
+  IN_PROGRESS = 1;
+  DONE = 2;
+}
+
+// TodoPriority はTODOの優先度
+enum TodoPriority {
+  LOW = 0;
+  MEDIUM = 1;
+  HIGH = 2;
+}
+
