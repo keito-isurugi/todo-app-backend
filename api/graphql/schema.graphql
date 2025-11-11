@@ -1,0 +1,107 @@
+scalar Time
+
+type Todo {
+  id: String!
+  title: String!
+  description: String
+  status: TodoStatus!
+  priority: TodoPriority!
+  dueDate: Time
+  createdAt: Time!
+  updatedAt: Time!
+}
+
+enum TodoStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TodoPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TodoSortField {
+  CREATED_AT
+  UPDATED_AT
+  DUE_DATE
+  PRIORITY
+}
+
+enum SortOrder {
+  ASC
+  DESC
+}
+
+input CreateTodoInput {
+  title: String!
+  description: String
+  status: TodoStatus
+  priority: TodoPriority
+  dueDate: Time
+}
+
+input UpdateTodoInput {
+  title: String
+  description: String
+  status: TodoStatus
+  priority: TodoPriority
+  dueDate: Time
+}
+
+input TodoFilterInput {
+  status: TodoStatus
+  priority: TodoPriority
+  sortBy: TodoSortField
+  sortOrder: SortOrder
+  limit: Int
+  offset: Int
+}
+
+type TodoConnection {
+  items: [Todo!]!
+  total: Int!
+  page: Int!
+  pageSize: Int!
+  totalPages: Int!
+}
+
+type TodoStats {
+  totalCount: Int!
+  countByStatus: StatusCount!
+  countByPriority: PriorityCount!
+  overdueCount: Int!
+}
+
+type StatusCount {
+  todo: Int!
+  inProgress: Int!
+  done: Int!
+}
+
+type PriorityCount {
+  low: Int!
+  medium: Int!
+  high: Int!
+}
+
+type DeleteResult {
+  success: Boolean!
+  message: String!
+}
+
+type Query {
+  todo(id: String!): Todo
+  todos(filter: TodoFilterInput): TodoConnection
+  todoStats: TodoStats!
+  overdueTodos(limit: Int): [Todo!]!
+}
+
+type Mutation {
+  createTodo(input: CreateTodoInput!): Todo!
+  updateTodo(id: String!, input: UpdateTodoInput!): Todo!
+  deleteTodo(id: String!): DeleteResult!
+}
+
