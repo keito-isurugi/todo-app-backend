@@ -61,7 +61,16 @@ Thumbs.db
 # Generated files
 /api/openapi/docs/
 /api/proto/*.pb.go
+/api/proto/*_grpc.pb.go
 /api/graphql/generated/
+/internal/interface/graphql/generated.go
+/internal/interface/graphql/models_gen.go
+/internal/interface/graphql/schema.resolvers.go
+
+# Build binaries (root directory)
+/graphql
+/grpc
+/main
 
 # Migration local state
 *.dirty
